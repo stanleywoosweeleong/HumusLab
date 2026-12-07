@@ -132,6 +132,8 @@ ol.refs li{overflow-wrap:anywhere}
 .qr svg{width:11rem;height:11rem;border:2px solid var(--line);border-radius:4px;background:#fff}
 .qr .url{overflow-wrap:anywhere;font-weight:700}
 .wa{display:inline-block;background:var(--leaf);color:#fff;text-decoration:none;border-radius:4px;padding:.6rem 1rem;font-weight:800}
+.shr{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.cp{background:#fff;color:var(--leaf);border:2px solid var(--leaf);border-radius:4px;padding:calc(.6rem - 2px) 1rem;font-weight:800}
 .toast{position:fixed;left:0;right:0;bottom:4.6rem;z-index:15;margin:0 auto;max-width:40rem;background:var(--card);border:3px solid var(--leaf);border-radius:6px;padding:.6rem .8rem;display:flex;align-items:center;gap:.6rem;font-weight:800}
 .toast[hidden]{display:none}
 .toast span{flex:1}
@@ -814,7 +816,7 @@ function check(){
 function sources(){
  return '<details><summary><span class="row"><span>'+T({zh:"资料来源",en:"Sources",bm:"Rujukan"})+'</span></span></summary><div class="in"><p>'+T({zh:"前三项是借来的课堂笔记，其余是用来核对和补充的研究与机构指南。",en:"The first three are the borrowed lecture notes. The rest are the studies and institutional guides used to check and extend them.",bm:"Tiga yang pertama ialah nota kuliah yang dipinjam. Selebihnya ialah kajian dan panduan institusi yang digunakan untuk menyemak dan melanjutkannya."})+'</p>'
  +'<ol class="refs">'+REFORDER.map(k=>{const r=REF[k];return '<li>'+(r.s?esc(T(r.s)):esc(r.c)+' <a href="'+r.u+'" target="_blank" rel="noopener">'+T({zh:"打开",en:"Open",bm:"Buka"})+'</a>')+'</li>'}).join("")+'</ol></div></details>'
- +'<div class="card qr"><h3>'+T({zh:"分享这个软件",en:"Share this app",bm:"Kongsi aplikasi ini"})+'</h3>'+QR+'<span class="url">'+URL_APP+'</span><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(T({zh:"沃土有机质 HumusLab：土壤有机质与腐植酸 ",en:"HumusLab: soil organic matter and humic substances ",bm:"HumusLab: bahan organik tanah dan asid humik "})+URL_APP)+'">WhatsApp</a></div>'
+ +'<div class="card qr"><h3>'+T({zh:"分享这个软件",en:"Share this app",bm:"Kongsi aplikasi ini"})+'</h3>'+QR+'<span class="url">'+URL_APP+'</span><div class="shr"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(T({zh:"沃土有机质 HumusLab：土壤有机质与腐植酸 ",en:"HumusLab: soil organic matter and humic substances ",bm:"HumusLab: bahan organik tanah dan asid humik "})+URL_APP)+'">WhatsApp</a><button type="button" class="cp" id="cp" aria-live="polite">'+T({zh:"复制链接",en:"Copy link",bm:"Salin pautan"})+'</button></div></div>'
  +'<details><summary><span class="row"><span>'+T({zh:"三档证据是怎么分的",en:"How the three evidence grades were set",bm:"Bagaimana tiga gred bukti ditetapkan"})+'</span></span></summary><div class="in"><p>'
  +T({zh:"证据充分：有荟萃分析、机构指南或多项独立研究支持，或机理已在实验中直接观察到。视情况而定：实验室里成立，但田间结果不一致，或作用大小因土质、作物、用量而变。证据有限：只见于课堂笔记或产品资料，或只有个别试验。榴莲上的直接研究很少，凡是从其他作物推过来的地方都已注明。",
      en:"Well supported: backed by a meta-analysis, an institutional guide or several independent studies, or the mechanism was observed directly in experiments. Depends on conditions: holds in the laboratory but field results are inconsistent, or the size of the effect changes with soil, crop and rate. Limited evidence: found only in the lecture notes or product material, or in a single trial. Direct research on durian is scarce, and every place where results come from other crops says so.",
@@ -836,7 +838,15 @@ function paint(){
  for(const k in VIEWS){$("v-"+k).classList.toggle("on",k===tab)}
  VIEWS[tab]();
 }
+function copyLink(btn){
+ const done=ok=>{btn.textContent=ok?T({zh:"已复制",en:"Copied",bm:"Disalin"}):T({zh:"复制失败，请长按上面的网址",en:"Could not copy. Press and hold the address above",bm:"Tidak dapat menyalin. Tekan lama alamat di atas"});
+  clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=T({zh:"复制链接",en:"Copy link",bm:"Salin pautan"})},2500)};
+ const legacy=()=>{try{const t=document.createElement("textarea");t.value=URL_APP;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();done(ok)}catch(e){done(false)}};
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(URL_APP).then(()=>done(true),legacy)}else legacy();
+}
 document.addEventListener("click",ev=>{
+ const cp=ev.target.closest("#cp");
+ if(cp){copyLink(cp);return}
  const nb=ev.target.closest("nav button");
  if(nb){tab=nb.dataset.tab;try{location.hash=tab}catch(e){}paint();window.scrollTo(0,0);return}
  const b=ev.target.closest("[data-g]");
